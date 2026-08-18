@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soberano - Água e Gás | Sistema de Gestão</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col justify-between">
+
+  <div id="tela-login" class="fixed inset-0 bg-gray-900 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+        <i class="fa-solid fa-droplet"></i>
+      </div>
+      <div>
+        <h2 class="text-2xl font-black text-gray-800 uppercase tracking-tight">Soberano</h2>
+        <p class="text-xs text-blue-600 font-semibold tracking-wider uppercase">Água e Gás</p>
+      </div>
+      <form id="form-login" class="space-y-3 pt-2">
+        <div>
+          <input type="password" id="login-senha" required placeholder="Digite sua senha" class="w-full p-3 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none text-center">
+        </div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition shadow-md">
+          Entrar no Sistema
+        </button>
+      </form>
+      <p class="text-[10px] text-gray-400 font-medium">Desenvolvido por <span class="font-bold text-gray-600">bisnacode</span></p>
+    </div>
+  </div>
+
+  <div id="app-principal" class="hidden flex-col min-h-screen">
+    
+    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
+      <div class="text-left">
+        <h1 class="text-lg font-black tracking-wide flex items-center gap-1.5 uppercase">
+          <i class="fa-solid fa-fire-flame-curved text-amber-300"></i> Soberano
+        </h1>
+        <p class="text-[11px] text-blue-100 font-medium">Água e Gás • Gestão Integrada</p>
+      </div>
+      <button id="btn-logout" class="text-xs bg-blue-700 hover:bg-blue-800 px-3 py-1.5 rounded-lg text-blue-100 transition">
+        <i class="fa-solid fa-right-from-bracket"></i> Sair
+      </button>
+    </header>
+
+    <main class="p-4 max-w-md mx-auto space-y-5 w-full flex-grow">
+
+      <div id="alerta-mensalidade" class="hidden bg-amber-50 border-2 border-amber-400 p-4 rounded-xl shadow-md space-y-3">
+        <div class="flex items-center gap-2 text-amber-800">
+          <i class="fa-solid fa-bell text-xl text-amber-600 animate-bounce"></i>
+          <div>
+            <h3 class="font-bold text-xs uppercase tracking-wide">Lembrete de Pagamento</h3>
+            <p class="text-[11px] text-amber-700">Hoje (dia 20) é o dia do vencimento da mensalidade do sistema!</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-3 rounded-lg border border-amber-200 text-xs space-y-2">
+          <p class="text-gray-600 text-[11px]">
+            Por favor, efetue a transferência da mensalidade para o desenvolvedor (<strong>bisnacode</strong>).
+          </p>
+          <div class="p-2 bg-gray-50 rounded border border-gray-200 flex justify-between items-center">
+            <div>
+              <span class="text-[9px] text-gray-400 uppercase font-bold block">Chave Pix:</span>
+              <span id="txt-chave-pix" class="font-mono text-xs font-bold text-gray-800">11005395497</span>
+            </div>
+            <button id="btn-copiar-pix" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold px-2 py-1 rounded border border-amber-300 transition">
+              <i class="fa-regular fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-confirmar-pagamento-sistema" class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2 rounded-lg transition shadow">
+          <i class="fa-solid fa-check"></i> Marcar Mensalidade como Paga
+        </button>
+      </div>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Caixa Aberto (Atual)</h2>
+          <button id="btn-abrir-fechamento" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+            <i class="fa-solid fa-cash-register"></i> Fechar Caixa
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-green-50 p-2.5 rounded-lg border border-green-200 text-center">
+            <span class="text-[10px] text-green-600 font-medium block">Faturamento Total</span>
+            <span id="txt-faturamento" class="text-base font-bold text-green-700">R$ 0,00</span>
+          </div>
+          <div class="bg-red-50 p-2.5 rounded-lg border border-red-200 text-center">
+            <span class="text-[10px] text-red-600 font-medium block">Despesas</span>
+            <span id="txt-despesas" class="text-base font-bold text-red-700">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-gray-100 text-center">
+          <div class="bg-gray-50 p-2 rounded-lg">
+            <span class="text-[9px] text-gray-500 block uppercase">Vendas Produtos</span>
+            <span id="txt-total-vendas" class="text-xs font-bold text-gray-700">R$ 0,00</span>
+          </div>
+          <div class="bg-gray-50 p-2 rounded-lg">
+            <span class="text-[9px] text-gray-500 block uppercase">Corridas Mototáxi</span>
+            <span id="txt-total-mototaxi" class="text-xs font-bold text-gray-700">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-gray-100 text-center">
+          <span class="text-[10px] text-gray-500 block uppercase font-medium">Lucro Líquido do Caixa</span>
+          <span id="txt-lucro" class="text-xl font-black text-gray-800">R$ 0,00</span>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-purple-200 bg-purple-50/30">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-bold text-purple-900 flex items-center gap-2">
+            <i class="fa-solid fa-book-bookmark text-purple-600"></i> Caderno de Fiados
+          </h2>
+          <span id="txt-total-fiado" class="text-xs font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">Total: R$ 0,00</span>
+        </div>
+        <div id="lista-fiados" class="space-y-2 text-xs max-h-60 overflow-y-auto">
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-cart-plus text-blue-600"></i> Nova Venda (Produtos)
+        </h2>
+        <form id="form-venda" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-medium text-gray-700 block">Nome do Cliente</label>
+            <input type="text" id="venda-cliente" required placeholder="Ex: João Silva" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+          
+          <div>
+            <label class="text-[11px] font-medium text-gray-700 block">Produto</label>
+            <select id="venda-produto" required class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+              <option value="Galão de Água">Galão de Água</option>
+              <option value="Botijão de Gás">Botijão de Gás</option>
+              <option value="Saco de Carvão">Saco de Carvão</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+
+          <div id="box-outro-produto" class="hidden">
+            <label class="text-[11px] font-medium text-gray-700 block">Descrição do Produto</label>
+            <input type="text" id="venda-outro-descricao" placeholder="Ex: Mangueira de Gás, Gelo..." class="w-full p-2 border border-blue-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-blue-50">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-medium text-gray-700 block">Valor (R$)</label>
+              <input type="number" step="0.01" min="0" id="venda-valor" required placeholder="0.00" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-gray-700 block">Forma de Pgto</label>
+              <select id="venda-pgto" required class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Crédito">Crédito</option>
+                <option value="Débito">Débito</option>
+                <option value="Fiado" class="font-bold text-purple-600">📌 Fiado</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-xs transition shadow">
+            Lançar Venda
+          </button>
+        </form>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-motorcycle text-amber-500"></i> Corrida de Mototáxi
+        </h2>
+        <form id="form-mototaxi" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-medium text-gray-700 block">Passageiro / Destino</label>
+            <input type="text" id="moto-destino" required placeholder="Ex: Maria - Bairro Centro" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-medium text-gray-700 block">Valor (R$)</label>
+              <input type="number" step="0.01" min="0" id="moto-valor" required placeholder="0.00" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-gray-700 block">Forma de Pgto</label>
+              <select id="moto-pgto" required class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-amber-500 outline-none bg-white">
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Crédito">Crédito</option>
+                <option value="Débito">Débito</option>
+                <option value="Fiado" class="font-bold text-purple-600">📌 Fiado</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-lg text-xs transition shadow">
+            Lançar Corrida
+          </button>
+        </form>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-file-invoice-dollar text-red-600"></i> Registrar Gastos / Despesas
+        </h2>
+        <form id="form-despesa" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-medium text-gray-700 block">Descrição da Despesa</label>
+            <input type="text" id="despesa-desc" required placeholder="Ex: Combustível, Manutenção Moto" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-red-500 outline-none">
+          </div>
+          <div>
+            <label class="text-[11px] font-medium text-gray-700 block">Valor (R$)</label>
+            <input type="number" step="0.01" min="0" id="despesa-valor" required placeholder="0.00" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-red-500 outline-none">
+          </div>
+          <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs transition shadow">
+            Lançar Despesa
+          </button>
+        </form>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 mb-3">Lançamentos do Caixa Atual</h2>
+        <div id="lista-historico" class="space-y-2 text-xs max-h-60 overflow-y-auto">
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-1.5">
+          <i class="fa-solid fa-box-archive text-gray-500"></i> Caixas Anteriores Fechados
+        </h2>
+        <div id="lista-caixas-fechados" class="space-y-2 text-xs max-h-48 overflow-y-auto">
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-blue-100 space-y-3">
+        <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa-solid fa-database text-blue-600"></i> Backup dos Dados
+        </h2>
+        <p class="text-[11px] text-gray-500">
+          Salve uma cópia de segurança de todos os seus lançamentos ou restaure um arquivo de backup salvo anteriormente.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-exportar-backup" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-download text-amber-400"></i> Exportar
+          </button>
+          <label for="input-importar-backup" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5 cursor-pointer text-center">
+            <i class="fa-solid fa-upload"></i> Restaurar
+          </label>
+          <input type="file" id="input-importar-backup" accept=".json" class="hidden">
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-300 py-4 text-center border-t border-gray-800 mt-auto text-[11px]">
+      <div class="max-w-md mx-auto space-y-1 px-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-950 border border-blue-800 text-blue-400 font-semibold text-[10px] uppercase tracking-wider mb-1">
+          <i class="fa-solid fa-circle-check text-blue-400"></i> Sistema Autêntico & Verificado
+        </div>
+        <p class="text-gray-400">
+          Desenvolvido por <span class="font-black tracking-wide text-white uppercase">BISNA<span class="text-blue-500">CODE</span></span>
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <div id="modal-fechamento" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl mb-2">
+          <i class="fa-solid fa-check-to-slot"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-800">Confirmar Fechamento</h3>
+        <p class="text-xs text-gray-500">Confira o resumo das movimentações antes de encerrar o caixa.</p>
+      </div>
+
+      <div class="bg-gray-50 p-3 rounded-xl space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Vendas de Produtos:</span>
+          <span id="modal-vendas" class="font-bold text-gray-800">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Corridas Mototáxi:</span>
+          <span id="modal-mototaxi" class="font-bold text-gray-800">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between border-t border-gray-200 pt-1">
+          <span class="font-semibold text-green-700">Faturamento Bruto:</span>
+          <span id="modal-faturamento" class="font-bold text-green-700">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-semibold text-red-600">Total de Despesas:</span>
+          <span id="modal-despesas" class="font-bold text-red-600">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between border-t border-gray-200 pt-1 text-sm font-black">
+          <span class="text-gray-800">Saldo Final Líquido:</span>
+          <span id="modal-lucro" class="text-emerald-600">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="btn-cancelar-fechamento" class="w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-xl text-xs transition">
+          Cancelar
+        </button>
+        <button id="btn-confirmar-fechamento" class="w-1/2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SENHA_CORRETA = "2626";
+
+    // --- MENSALIDADE CONFIGURAÇÃO (TODO DIA 20) ---
+    const DIA_VENCIMENTO_MENSALIDADE = 20;
+    const CHAVE_PIX_DESENVOLVEDOR = "11005395497";
+
+    // Carregamento de dados salvos no LocalStorage
+    let vendas = JSON.parse(localStorage.getItem('soberano_vendas')) || [];
+    let despesas = JSON.parse(localStorage.getItem('soberano_despesas')) || [];
+    let mototaxis = JSON.parse(localStorage.getItem('soberano_mototaxis')) || [];
+    let caixasFechados = JSON.parse(localStorage.getItem('soberano_caixas_fechados')) || [];
+    let fiados = JSON.parse(localStorage.getItem('soberano_fiados')) || [];
+    let ultimoPagamentoSistema = localStorage.getItem('soberano_ultimo_pgto_sistema') || '';
+
+    // Elementos DOM
+    const telaLogin = document.getElementById('tela-login');
+    const appPrincipal = document.getElementById('app-principal');
+    const formLogin = document.getElementById('form-login');
+    const formVenda = document.getElementById('form-venda');
+    const formMototaxi = document.getElementById('form-mototaxi');
+    const formDespesa = document.getElementById('form-despesa');
+    const modalFechamento = document.getElementById('modal-fechamento');
+    const boxOutroProduto = document.getElementById('box-outro-produto');
+    const inputOutroDescricao = document.getElementById('venda-outro-descricao');
+    const selectVendaProduto = document.getElementById('venda-produto');
+    const alertaMensalidade = document.getElementById('alerta-mensalidade');
+    const btnConfirmarPagamentoSistema = document.getElementById('btn-confirmar-pagamento-sistema');
+    const txtChavePix = document.getElementById('txt-chave-pix');
+    const btnCopiarPix = document.getElementById('btn-copiar-pix');
+    const btnExportarBackup = document.getElementById('btn-exportar-backup');
+    const inputImportarBackup = document.getElementById('input-importar-backup');
+
+    if (txtChavePix) {
+      txtChavePix.innerText = CHAVE_PIX_DESENVOLVEDOR;
+    }
+
+    btnCopiarPix?.addEventListener('click', () => {
+      navigator.clipboard.writeText(CHAVE_PIX_DESENVOLVEDOR).then(() => {
+        alert("Chave Pix copiada com sucesso!");
+      }).catch(() => {
+        alert("Não foi possível copiar automaticamente. Chave Pix: " + CHAVE_PIX_DESENVOLVEDOR);
+      });
+    });
+
+    const formatarMoeda = (valor) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    selectVendaProduto.addEventListener('change', (e) => {
+      toggleOutroProduto(e.target.value);
+    });
+
+    function toggleOutroProduto(valor) {
+      if (valor === 'Outros') {
+        boxOutroProduto.classList.remove('hidden');
+        inputOutroDescricao.setAttribute('required', 'true');
+      } else {
+        boxOutroProduto.classList.add('hidden');
+        inputOutroDescricao.removeAttribute('required');
+        inputOutroDescricao.value = '';
+      }
+    }
+
+    // Autenticação
+    formLogin.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('login-senha').value === SENHA_CORRETA) {
+        telaLogin.classList.add('hidden');
+        appPrincipal.classList.remove('hidden');
+        appPrincipal.classList.add('flex');
+        renderizar();
+      } else {
+        alert("Senha incorreta!");
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', logout);
+
+    function logout() {
+      appPrincipal.classList.add('hidden');
+      appPrincipal.classList.remove('flex');
+      telaLogin.classList.remove('hidden');
+      document.getElementById('login-senha').value = '';
+    }
+
+    // Lógica do Lembrete de Mensalidade
+    function verificarLembreteMensalidade() {
+      const hoje = new Date();
+      const diaHoje = hoje.getDate();
+      const mesAnoAtual = `${hoje.getMonth() + 1}/${hoje.getFullYear()}`;
+
+      if (diaHoje === DIA_VENCIMENTO_MENSALIDADE && ultimoPagamentoSistema !== mesAnoAtual) {
+        alertaMensalidade?.classList.remove('hidden');
+      } else {
+        alertaMensalidade?.classList.add('hidden');
+      }
+    }
+
+    btnConfirmarPagamentoSistema?.addEventListener('click', () => {
+      const hoje = new Date();
+      const mesAnoAtual = `${hoje.getMonth() + 1}/${hoje.getFullYear()}`;
+      
+      ultimoPagamentoSistema = mesAnoAtual;
+      localStorage.setItem('soberano_ultimo_pgto_sistema', mesAnoAtual);
+      
+      alert("Obrigado! Mensalidade registrada como paga para este mês.");
+      alertaMensalidade?.classList.add('hidden');
+    });
+
+    // Helper para adicionar ao Fiado (Registra se é Venda ou Mototáxi/Corrida)
+    function adicionarOuAtualizarFiado(nomeCliente, valor, descritivo, tipoOrigem = 'venda') {
+      const index = fiados.findIndex(f => f.cliente.toLowerCase() === nomeCliente.toLowerCase());
+      if (index >= 0) {
+        fiados[index].saldoDevedor += valor;
+        fiados[index].tipo = tipoOrigem; // Atualiza/define o tipo
+        fiados[index].historico.unshift({
+          data: new Date().toLocaleDateString('pt-BR'),
+          descricao: `+ R$ ${valor.toFixed(2)} (${descritivo})`
+        });
+      } else {
+        fiados.push({
+          id: Date.now(),
+          cliente: nomeCliente,
+          saldoDevedor: valor,
+          tipo: tipoOrigem, // 'venda' ou 'mototaxi'
+          historico: [{
+            data: new Date().toLocaleDateString('pt-BR'),
+            descricao: `+ R$ ${valor.toFixed(2)} (${descritivo})`
+          }]
+        });
+      }
+    }
+
+    // Lançamentos
+    formVenda.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selecaoProduto = selectVendaProduto.value;
+      const produtoFinal = selecaoProduto === 'Outros' 
+        ? inputOutroDescricao.value.trim() 
+        : selecaoProduto;
+      const cliente = document.getElementById('venda-cliente').value.trim();
+      const valor = parseFloat(document.getElementById('venda-valor').value) || 0;
+      const pgto = document.getElementById('venda-pgto').value;
+
+      if (pgto === 'Fiado') {
+        adicionarOuAtualizarFiado(cliente, valor, produtoFinal, 'venda');
+      } else {
+        vendas.push({
+          id: Date.now(),
+          tipo: 'venda',
+          cliente: cliente,
+          produto: produtoFinal,
+          valor: valor,
+          pgto: pgto,
+          data: new Date().toLocaleDateString('pt-BR')
+        });
+      }
+
+      salvarEAtualizar();
+      formVenda.reset();
+      toggleOutroProduto('');
+    });
+
+    formMototaxi.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const destino = document.getElementById('moto-destino').value.trim();
+      const valor = parseFloat(document.getElementById('moto-valor').value) || 0;
+      const pgto = document.getElementById('moto-pgto').value;
+
+      if (pgto === 'Fiado') {
+        adicionarOuAtualizarFiado(destino, valor, 'Corrida Mototáxi', 'mototaxi');
+      } else {
+        mototaxis.push({
+          id: Date.now(),
+          tipo: 'mototaxi',
+          destino: destino,
+          valor: valor,
+          pgto: pgto,
+          data: new Date().toLocaleDateString('pt-BR')
+        });
+      }
+
+      salvarEAtualizar();
+      formMototaxi.reset();
+    });
+
+    formDespesa.addEventListener('submit', (e) => {
+      e.preventDefault();
+      despesas.push({
+        id: Date.now(),
+        tipo: 'despesa',
+        descricao: document.getElementById('despesa-desc').value,
+        valor: parseFloat(document.getElementById('despesa-valor').value) || 0,
+        data: new Date().toLocaleDateString('pt-BR')
+      });
+      salvarEAtualizar();
+      formDespesa.reset();
+    });
+
+    // Funções do Caderno de Fiado
+    window.abaterFiado = function(id) {
+      const fiado = fiados.find(f => f.id === id);
+      if (!fiado) return;
+
+      const valorAbater = parseFloat(prompt(`Digite o valor a PAGAR/ABATER para ${fiado.cliente}:`));
+      if (isNaN(valorAbater) || valorAbater <= 0) return;
+
+      const formaPgto = prompt(`Forma de pagamento (Pix, Dinheiro, Cartao):`, "Pix") || "Dinheiro";
+
+      if (valorAbater >= fiado.saldoDevedor) {
+        alert(`Fiado quitado totalmente! Entrando ${formatarMoeda(valorAbater)} no caixa atual.`);
+        fiado.saldoDevedor = 0;
+      } else {
+        fiado.saldoDevedor -= valorAbater;
+      }
+
+      // Se a dívida original era corrida, entra no faturamento correspondente
+      if (fiado.tipo === 'mototaxi') {
+        mototaxis.push({
+          id: Date.now(),
+          tipo: 'mototaxi',
+          destino: `${fiado.cliente} (Pgto Fiado Corrida)`,
+          valor: valorAbater,
+          pgto: formaPgto,
+          data: new Date().toLocaleDateString('pt-BR')
+        });
+      } else {
+        vendas.push({
+          id: Date.now(),
+          tipo: 'venda',
+          cliente: `${fiado.cliente} (Pgto Fiado Venda)`,
+          produto: 'Recebimento de Fiado',
+          valor: valorAbater,
+          pgto: formaPgto,
+          data: new Date().toLocaleDateString('pt-BR')
+        });
+      }
+
+      if (fiado.saldoDevedor <= 0) {
+        fiados = fiados.filter(f => f.id !== id);
+      }
+
+      salvarEAtualizar();
+    };
+
+    window.acrescentarFiado = function(id) {
+      const fiado = fiados.find(f => f.id === id);
+      if (!fiado) return;
+
+      const valorAdicionar = parseFloat(prompt(`Digite o valor a ACRESCENTAR na conta de ${fiado.cliente}:`));
+      if (isNaN(valorAdicionar) || valorAdicionar <= 0) return;
+
+      fiado.saldoDevedor += valorAdicionar;
+      salvarEAtualizar();
+    };
+
+    window.quitarFiadoDireto = function(id) {
+      const fiado = fiados.find(f => f.id === id);
+      if (!fiado) return;
+
+      if (confirm(`Deseja QUITAR TOTALMENTE a conta de ${fiado.cliente} (${formatarMoeda(fiado.saldoDevedor)}) e lançar no caixa?`)) {
+        if (fiado.tipo === 'mototaxi') {
+          mototaxis.push({
+            id: Date.now(),
+            tipo: 'mototaxi',
+            destino: `${fiado.cliente} (Quitação Fiado Corrida)`,
+            valor: fiado.saldoDevedor,
+            pgto: 'Dinheiro',
+            data: new Date().toLocaleDateString('pt-BR')
+          });
+        } else {
+          vendas.push({
+            id: Date.now(),
+            tipo: 'venda',
+            cliente: `${fiado.cliente} (Quitação Fiado Venda)`,
+            produto: 'Quitação de Fiado',
+            valor: fiado.saldoDevedor,
+            pgto: 'Dinheiro',
+            data: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+
+        fiados = fiados.filter(f => f.id !== id);
+        salvarEAtualizar();
+      }
+    };
+
+    window.deletarItem = function(id, tipo) {
+      if (tipo === 'venda') vendas = vendas.filter(i => i.id !== id);
+      else if (tipo === 'mototaxi') mototaxis = mototaxis.filter(i => i.id !== id);
+      else despesas = despesas.filter(i => i.id !== id);
+      salvarEAtualizar();
+    };
+
+    // BACKUP (EXPORTAR E RESTAURAR)
+    btnExportarBackup?.addEventListener('click', () => {
+      const dadosBackup = {
+        vendas,
+        despesas,
+        mototaxis,
+        caixasFechados,
+        fiados,
+        ultimoPagamentoSistema,
+        dataExportacao: new Date().toLocaleString('pt-BR')
+      };
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dadosBackup, null, 2));
+      const downloadAnchor = document.createElement('a');
+      const dataHoje = new Date().toISOString().slice(0, 10);
+      
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `backup_soberano_${dataHoje}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    });
+
+    inputImportarBackup?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const dadosRestaurados = JSON.parse(evt.target.result);
+          if (confirm("Atenção: A restauração do backup irá substituir todos os dados atuais. Deseja continuar?")) {
+            vendas = dadosRestaurados.vendas || [];
+            despesas = dadosRestaurados.despesas || [];
+            mototaxis = dadosRestaurados.mototaxis || [];
+            caixasFechados = dadosRestaurados.caixasFechados || [];
+            fiados = dadosRestaurados.fiados || [];
+            ultimoPagamentoSistema = dadosRestaurados.ultimoPagamentoSistema || '';
+
+            localStorage.setItem('soberano_ultimo_pgto_sistema', ultimoPagamentoSistema);
+            salvarEAtualizar();
+            alert("Backup restaurado com sucesso!");
+          }
+        } catch (err) {
+          alert("Erro ao ler o arquivo de backup. Certifique-se de selecionar um arquivo .json válido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function salvarEAtualizar() {
+      localStorage.setItem('soberano_vendas', JSON.stringify(vendas));
+      localStorage.setItem('soberano_mototaxis', JSON.stringify(mototaxis));
+      localStorage.setItem('soberano_despesas', JSON.stringify(despesas));
+      localStorage.setItem('soberano_caixas_fechados', JSON.stringify(caixasFechados));
+      localStorage.setItem('soberano_fiados', JSON.stringify(fiados));
+      renderizar();
+    }
+
+    // Modal Fechamento
+    document.getElementById('btn-abrir-fechamento').addEventListener('click', abrirModalFechamento);
+    document.getElementById('btn-cancelar-fechamento').addEventListener('click', fecharModalFechamento);
+    document.getElementById('btn-confirmar-fechamento').addEventListener('click', confirmarFechamentoCaixa);
+
+    function abrirModalFechamento() {
+      const totalV = vendas.reduce((acc, i) => acc + i.valor, 0);
+      const totalM = mototaxis.reduce((acc, i) => acc + i.valor, 0);
+      const totalF = totalV + totalM;
+      const totalD = despesas.reduce((acc, i) => acc + i.valor, 0);
+      const lucro = totalF - totalD;
+
+      document.getElementById('modal-vendas').innerText = formatarMoeda(totalV);
+      document.getElementById('modal-mototaxi').innerText = formatarMoeda(totalM);
+      document.getElementById('modal-faturamento').innerText = formatarMoeda(totalF);
+      document.getElementById('modal-despesas').innerText = formatarMoeda(totalD);
+      document.getElementById('modal-lucro').innerText = formatarMoeda(lucro);
+
+      modalFechamento.classList.remove('hidden');
+      modalFechamento.classList.add('flex');
+    }
+
+    function fecharModalFechamento() {
+      modalFechamento.classList.add('hidden');
+      modalFechamento.classList.remove('flex');
+    }
+
+    function confirmarFechamentoCaixa() {
+      const totalV = vendas.reduce((acc, i) => acc + i.valor, 0);
+      const totalM = mototaxis.reduce((acc, i) => acc + i.valor, 0);
+      const totalF = totalV + totalM;
+      const totalD = despesas.reduce((acc, i) => acc + i.valor, 0);
+
+      const novoCaixaFechado = {
+        id: Date.now(),
+        dataFechamento: new Date().toLocaleString('pt-BR'),
+        totalVendas: totalV,
+        totalMototaxi: totalM,
+        faturamentoTotal: totalF,
+        despesasTotal: totalD,
+        lucroLiquido: totalF - totalD,
+        qtdLancamentos: vendas.length + mototaxis.length + despesas.length
+      };
+
+      caixasFechados.unshift(novoCaixaFechado);
+
+      vendas = [];
+      mototaxis = [];
+      despesas = [];
+
+      salvarEAtualizar();
+      fecharModalFechamento();
+      alert("Caixa fechado com sucesso!");
+    }
+
+    // Renderização da Interface
+    function renderizar() {
+      verificarLembreteMensalidade();
+
+      const totalVendas = vendas.reduce((acc, i) => acc + i.valor, 0);
+      const totalMototaxi = mototaxis.reduce((acc, i) => acc + i.valor, 0);
+      const totalFaturamento = totalVendas + totalMototaxi;
+      const totalDespesas = despesas.reduce((acc, i) => acc + i.valor, 0);
+      const lucroLiquido = totalFaturamento - totalDespesas;
+
+      document.getElementById('txt-faturamento').innerText = formatarMoeda(totalFaturamento);
+      document.getElementById('txt-despesas').innerText = formatarMoeda(totalDespesas);
+      document.getElementById('txt-total-vendas').innerText = formatarMoeda(totalVendas);
+      document.getElementById('txt-total-mototaxi').innerText = formatarMoeda(totalMototaxi);
+      document.getElementById('txt-lucro').innerText = formatarMoeda(lucroLiquido);
+
+      // Renderizar Caderno de Fiados
+      const listaFiados = document.getElementById('lista-fiados');
+      listaFiados.innerHTML = '';
+      let totalEmFiado = 0;
+
+      if (fiados.length === 0) {
+        listaFiados.innerHTML = '<p class="text-[11px] text-gray-400 text-center py-2">Nenhum fiado pendente no momento.</p>';
+      } else {
+        fiados.forEach(f => {
+          totalEmFiado += f.saldoDevedor;
+
+          const tagTipo = f.tipo === 'mototaxi'
+            ? '<span class="bg-amber-100 text-amber-800 text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><i class="fa-solid fa-motorcycle text-[10px]"></i> Corrida</span>'
+            : '<span class="bg-blue-100 text-blue-800 text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1"><i class="fa-solid fa-cart-shopping text-[10px]"></i> Venda</span>';
+
+          const div = document.createElement('div');
+          div.className = 'p-3 rounded-xl border border-purple-200 bg-white shadow-sm space-y-2';
+          div.innerHTML = `
+            <div class="flex justify-between items-center">
+              <div>
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span class="font-bold text-gray-800 text-xs block">${f.cliente}</span>
+                  ${tagTipo}
+                </div>
+                <span class="text-[10px] text-purple-600 font-semibold">Devendo: ${formatarMoeda(f.saldoDevedor)}</span>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="acrescentarFiado(${f.id})" title="Adicionar Débito" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-2 py-1 rounded-lg text-[10px] transition">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+                <button onclick="abaterFiado(${f.id})" title="Abater/Pagar Parte" class="bg-green-50 hover:bg-green-100 text-green-600 font-bold px-2 py-1 rounded-lg text-[10px] transition flex items-center gap-1">
+                  <i class="fa-solid fa-hand-holding-dollar"></i> Pagar
+                </button>
+                <button onclick="quitarFiadoDireto(${f.id})" title="Quitar Totalmente" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-2 py-1 rounded-lg text-[10px] transition">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          `;
+          listaFiados.appendChild(div);
+        });
+      }
+      document.getElementById('txt-total-fiado').innerText = `Total: ${formatarMoeda(totalEmFiado)}`;
+
+      // Renderizar Histórico Recente
+      const historico = [...vendas, ...mototaxis, ...despesas].sort((a, b) => b.id - a.id);
+      const listaHistorico = document.getElementById('lista-historico');
+      listaHistorico.innerHTML = '';
+
+      if (historico.length === 0) {
+        listaHistorico.innerHTML = '<p class="text-[11px] text-gray-400 text-center py-2">Caixa vazio. Nenhum lançamento registrado.</p>';
+      } else {
+        historico.forEach(item => {
+          const div = document.createElement('div');
+          let corBg = 'bg-green-50 border-green-100 text-green-700';
+          let titulo = item.cliente || '';
+          let detalhe = `${item.produto} • ${item.pgto}`;
+          let sinal = '+';
+
+          if (item.tipo === 'mototaxi') {
+            corBg = 'bg-amber-50 border-amber-100 text-amber-700';
+            titulo = `Mototáxi: ${item.destino}`;
+            detalhe = `Corrida • ${item.pgto}`;
+          } else if (item.tipo === 'despesa') {
+            corBg = 'bg-red-50 border-red-100 text-red-700';
+            titulo = item.descricao;
+            detalhe = 'Despesa da Empresa';
+            sinal = '-';
+          }
+
+          div.className = `p-2 rounded-lg border flex justify-between items-center text-xs ${corBg}`;
+          
+          const contentDiv = document.createElement('div');
+          
+          const spanTitulo = document.createElement('span');
+          spanTitulo.className = 'font-bold block text-gray-800';
+          spanTitulo.textContent = titulo;
+          
+          const spanDetalhe = document.createElement('span');
+          spanDetalhe.className = 'text-gray-500 text-[10px]';
+          spanDetalhe.textContent = detalhe;
+
+          contentDiv.appendChild(spanTitulo);
+          contentDiv.appendChild(spanDetalhe);
+
+          const actionDiv = document.createElement('div');
+          actionDiv.className = 'text-right flex items-center gap-2';
+          actionDiv.innerHTML = `
+            <div>
+              <span class="font-bold block">${sinal} ${formatarMoeda(item.valor)}</span>
+              <span class="text-[9px] text-gray-400">${item.data}</span>
+            </div>
+            <button onclick="deletarItem(${item.id}, '${item.tipo}')" class="text-gray-400 hover:text-red-500 p-1">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          `;
+
+          div.appendChild(contentDiv);
+          div.appendChild(actionDiv);
+          listaHistorico.appendChild(div);
+        });
+      }
+
+      // Renderizar Histórico de Caixas Fechados
+      const listaCaixas = document.getElementById('lista-caixas-fechados');
+      listaCaixas.innerHTML = '';
+
+      if (caixasFechados.length === 0) {
+        listaCaixas.innerHTML = '<p class="text-[11px] text-gray-400 text-center py-2">Nenhum caixa foi fechado ainda.</p>';
+      } else {
+        caixasFechados.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'p-2.5 rounded-lg border border-gray-200 bg-gray-50 flex justify-between items-center text-xs';
+          div.innerHTML = `
+            <div>
+              <span class="font-bold text-gray-800 block">Fechado em: ${c.dataFechamento}</span>
+              <span class="text-[10px] text-gray-500">${c.qtdLancamentos} registros • Fat: ${formatarMoeda(c.faturamentoTotal)}</span>
+            </div>
+            <div class="text-right">
+              <span class="font-black text-emerald-600 block">${formatarMoeda(c.lucroLiquido)}</span>
+              <span class="text-[9px] text-gray-400">Lucro Líquido</span>
+            </div>
+          `;
+          listaCaixas.appendChild(div);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
